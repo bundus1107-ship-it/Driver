@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0F1E36" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Внутренний кабинет команды Нексус Юрис: задачи, документы, финансы и резервные копии.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <title>Нексус Юрис — Кабинет команды</title>
+  <style>
+    :root {
+      --navy: #0F1E36;
+      --navy-light: #1A2F52;
+      --gold: #C59B47;
+      --gold-light: #E2C078;
+      --bg: #F1F5F9;
+      --white: #FFFFFF;
+      --text: #1E293B;
+      --muted: #64748B;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --success: #15803D;
+      --success-bg: #F0FDF4;
+      --warn: #B45309;
+      --warn-bg: #FFFBEB;
+      --border: #CBD5E1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+
+    /* Шапка приложения */
+    header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 16px 20px;
+      border-bottom: 3px solid var(--gold);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-title { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 0.78rem; color: var(--gold-light); }
+
+    .net-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.08);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22C55E;
+      box-shadow: 0 0 8px #22C55E;
+    }
+
+    .dot.offline { background: #F59E0B; box-shadow: 0 0 8px #F59E0B; }
+
+    /* Навигация-вкладки (как в мобильном приложении) */
+    .tabs {
+      display: flex;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      padding: 0 12px;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      padding: 13px 16px;
+      border: none;
+      background: transparent;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      color: var(--navy);
+      border-bottom-color: var(--gold);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 20px auto;
+      padding: 0 14px;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Сводка показателей сверху */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 780px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--white);
+      border-radius: 10px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+    }
+
+    .kpi-card.gold { border-left-color: var(--gold); }
+    .kpi-label { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.35rem; font-weight: 800; color: var(--navy); margin-top: 4px; }
+
+    .card {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+      box-shadow: 0 1px 4px rgba(15, 30, 54, 0.04);
+    }
+
+    h2 {
+      font-size: 1.05rem;
+      color: var(--navy);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-navy { background: var(--navy); color: var(--white); }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-outline { background: var(--white); border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #FECACA; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    /* Карточки задач (Трекинг) */
+    .task-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .task-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: #FAFAF9;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .task-title { font-weight: 700; font-size: 1rem; color: var(--navy); }
+    .task-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    .pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .pill-stage { background: #E0E7FF; color: #1E40AF; }
+    .pill-timer { background: var(--warn-bg); color: var(--warn); border: 1px solid #FDE68A; }
+    .pill-ok { background: var(--success-bg); color: var(--success); border: 1px solid #BBF7D0; }
+
+    .gates {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      background: var(--white);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 720px) {
+      .gates { grid-template-columns: 1fr; }
+    }
+
+    .gate-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .gate-box input { width: 17px; height: 17px; accent-color: var(--success); }
+
+    .task-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    /* Документ-генератор */
+    .doc-preview {
+      background: #FFFFFF;
+      border: 1px solid #94A3B8;
+      padding: 24px;
+      border-radius: 8px;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 14px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      margin-top: 14px;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    /* Таблица биллинга */
+    .fin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .fin-table th {
+      background: var(--navy);
+      color: var(--white);
+      text-align: left;
+      padding: 10px;
+    }
+
+    .fin-table td {
+      padding: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sync-box {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      padding: 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #1E3A8A;
+      margin-bottom: 16px;
+    }
+
+    :root{--navy:#101f38;--navy-light:#1b3153;--gold:#c7a15a;--gold-light:#ead19a;--bg:#f4f6fa;--border:#e1e7f0;--text:#1b2638;--muted:#718096}
+    html{scroll-behavior:smooth} body{background:radial-gradient(circle at 85% 0%,#e8edf7 0,transparent 34%),var(--bg)}
+    header{padding:15px clamp(16px,3vw,34px);box-shadow:0 8px 28px rgba(13,29,53,.13)}
+    .container{max-width:1240px;margin:26px auto;padding:0 clamp(14px,2.4vw,28px)}
+    .tabs{position:sticky;top:0;z-index:90;box-shadow:0 5px 16px rgba(15,30,54,.05);scrollbar-width:thin}
+    .tab-btn{padding:15px 18px;transition:color .2s,background .2s,border-color .2s}
+    .tab-btn:hover{color:var(--navy);background:#f7f8fb}
+    .kpi-card,.card{border:1px solid rgba(202,211,225,.8);box-shadow:0 8px 24px rgba(25,42,70,.045)}
+    .kpi-card{border-radius:15px;padding:18px 19px;transition:transform .2s,box-shadow .2s}
+    .kpi-card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(25,42,70,.08)}
+    .kpi-val{font-size:clamp(1.2rem,2vw,1.65rem);letter-spacing:-.4px}
+    .card{border-radius:17px;padding:clamp(17px,2.3vw,25px)}
+    .field input,.field select,.field textarea{border-color:#d6deea;background:#fbfcfe;min-height:44px;transition:border .2s,box-shadow .2s}
+    .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(199,161,90,.14);background:#fff}
+    .btn{min-height:40px;border-radius:10px;transition:transform .15s,filter .15s,box-shadow .15s}
+    .btn:hover{filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 5px 13px rgba(16,31,56,.12)}
+    .btn-navy{background:linear-gradient(135deg,#142744,#203b63)}.btn-gold{background:linear-gradient(135deg,#d6b46f,#bd9144)}
+    .task-card{border-radius:14px;padding:18px;background:linear-gradient(145deg,#fff,#fbfcff);box-shadow:0 4px 14px rgba(20,40,70,.035)}
+    .task-title{font-size:1.04rem;overflow-wrap:anywhere}.task-top{gap:12px}
+    .pill{line-height:1.4}.pill-timer{background:#fff8e9}.pill-timer.overdue{background:#fff0f0;color:#b42318;border-color:#fecaca}
+    .gates{border-radius:11px;background:#f8fafc}.gate-box{min-height:34px}
+    .doc-preview{border-radius:12px;box-shadow:inset 0 1px 3px rgba(15,30,54,.04)}
+    .fin-table{min-width:690px}.fin-table td{vertical-align:top}
+    .sync-box{border-radius:12px;line-height:1.65}
+    .save-status{font-size:.7rem;color:#dbe4f2}.save-status.save-error{color:#fecaca}
+    .empty-state{display:grid;justify-items:center;gap:8px;padding:38px 18px;text-align:center;color:var(--muted);border:1px dashed #cbd5e1;border-radius:13px;background:#fbfcfe}
+    .empty-state strong{color:var(--navy);font-size:1rem}
+    @media(max-width:780px){header{position:relative;align-items:flex-start}.net-status{width:100%;justify-content:flex-start;flex-wrap:wrap}.container{margin:17px auto}.task-actions{align-items:flex-start}}
+    @media(max-width:480px){.brand-title{font-size:.9rem}.brand-sub{font-size:.72rem}.kpi-grid{gap:9px}.kpi-card{padding:13px;border-radius:12px}.kpi-label{font-size:.7rem}.kpi-val{font-size:1.12rem;overflow-wrap:anywhere}.card{padding:15px}.task-card{padding:14px}.task-actions{gap:8px}.task-actions .btn{flex:1}}
+
+  
+    .cloud-auth{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .cloud-auth input{width:min(210px,42vw);min-height:38px;border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+    .cloud-panel{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.82rem}
+    .cloud-pill{padding:6px 10px;border-radius:999px;background:#eef2f8;color:#334155;font-weight:700}
+    .cloud-pill.ok{background:#e8f7ef;color:#166534}.cloud-pill.err{background:#fff0f0;color:#b42318}
+    .cloud-help{font-size:.78rem;color:var(--muted);max-width:760px;line-height:1.5}
+    @media(max-width:600px){.cloud-auth{width:100%}.cloud-auth input{flex:1;min-width:120px}}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg width="36" height="36" viewBox="0 0 64 64" fill="none">
+      <path d="M32 4L8 14V30C8 46.5 18.2 58.6 32 62C45.8 58.6 56 46.5 56 30V14L32 4Z" fill="#1A2F52" stroke="#C59B47" stroke-width="3"/>
+      <path d="M22 42V22L42 42V22" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="32" cy="32" r="4" fill="#C59B47"/>
+    </svg>
+    <div>
+      <div class="brand-title">НЕКСУС ЮРИС • Внутренний контур</div>
+      <div class="brand-sub">Операционная система команды и контроль качества</div>
+    </div>
+  </div>
+  <div class="net-status" id="netStatusBadge">
+    <span class="dot" id="netDot"></span>
+    <span id="netText">Wi-Fi / Сеть активна • Автосохранение</span>
+    <span id="saveStatus" class="save-status">Локальная база</span>
+    <button class="btn btn-gold btn-sm" id="installAppBtn" hidden>Установить приложение</button>
+  </div>
+</header>
+
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab('tasks', this)">1. Контроль заказов (48 ч)</button>
+  <button class="tab-btn" onclick="switchTab('docs', this)">2. Генератор NDA и Актов</button>
+  <button class="tab-btn" onclick="switchTab('billing', this)">3. Распределение гонораров</button>
+  <button class="tab-btn" onclick="switchTab('sync', this)">4. Обмен по Wi-Fi / Резерв</button>
+</nav>
+
+<div class="container">
+  <section class="card" id="cloudCard" style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap">
+      <div><h2 style="margin-bottom:5px">Облачная команда</h2><p class="cloud-help">Войдите под своей рабочей учётной записью, чтобы видеть общую базу заказов. Для первого запуска администратор должен создать проект Supabase и настроить базу по инструкции в комплекте.</p></div>
+      <span class="cloud-pill" id="cloudState">Облако не настроено</span>
+    </div>
+    <div class="cloud-auth" style="margin-top:12px">
+      <input id="cloudEmail" type="email" autocomplete="username" placeholder="Рабочая почта" aria-label="Рабочая почта">
+      <input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Пароль" aria-label="Пароль">
+      <button class="btn btn-navy btn-sm" id="cloudLoginBtn" type="button">Войти</button>
+      <button class="btn btn-outline btn-sm" id="cloudLogoutBtn" type="button" hidden>Выйти</button>
+      <button class="btn btn-outline btn-sm" id="cloudSyncBtn" type="button">Синхронизировать</button>
+    </div>
+    <div class="cloud-help" id="cloudMessage" aria-live="polite" style="margin-top:8px">До подключения облака приложение продолжает работать с локальной копией на этом устройстве.</div>
+  </section>
+  <!-- Сводные показатели -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Заказов в работе</div>
+      <div class="kpi-val" id="kpiActive">0</div>
+    </div>
+    <div class="kpi-card gold">
+      <div class="kpi-label">Прошли вычитку наставника</div>
+      <div class="kpi-val" id="kpiVerified">0</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Гонорар экспертов (47%)</div>
+      <div class="kpi-val" id="kpiLawyerPay">0 ₽</div>
+    </div>
+    <div class="kpi-card gold">
+      <div class="kpi-label">Маржа «Нексус Юрис»</div>
+      <div class="kpi-val" id="kpiProfit">0 ₽</div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 1: ТРЕКЕР ЗАКАЗОВ И ДВОЙНОЙ КОНТРОЛЬ -->
+  <div id="tab-tasks" class="tab-panel active">
+    <div class="card">
+      <h2>Добавить новую задачу / заказчика в работу</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label>Организация-заказчик (МФО / КПК)</label>
+          <input type="text" id="newOrg" placeholder="Например: ООО МКК «Вектор»" />
+        </div>
+        <div class="field">
+          <label>Тариф / Услуга</label>
+          <select id="newTariff">
+            <option value="0|Экспресс-проверка «Регуляторный щит» (Пилот)">Экспресс-проверка «Регуляторный щит» (0 ₽)</option>
+            <option value="15000|Экспресс-проверка «Регуляторный щит» (Платная)">Экспресс-проверка «Регуляторный щит» (15 000 ₽)</option>
+            <option value="95000|Тариф «Базовый контроль»">Тариф «Базовый контроль» (95 000 ₽/мес.)</option>
+            <option value="180000|Тариф «Бизнес-Защита»" selected>Тариф «Бизнес-Защита» (180 000 ₽/мес.)</option>
+            <option value="300000|Тариф «Финансовый Премиум»">Тариф «Финансовый Премиум» (300 000 ₽/мес.)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Ответственный аналитик / эксперт</label>
+          <input type="text" id="newAssignee" value="Бундус Р.А. / Наставник: Чернов Д.В." />
+        </div>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-navy" onclick="addTask()">+ Поставить задачу в трекер</button>
+        <button class="btn btn-outline" onclick="seedDemoTasks()">Загрузить тестовые заказы</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        <span>Текущие заказы и шлюзы безопасности (Правило 48 часов)</span>
+      </h2>
+      <div class="task-list" id="taskListContainer"></div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 2: ГЕНЕРАТОР ЮРИДИЧЕСКИХ ДОКУМЕНТОВ -->
+  <div id="tab-docs" class="tab-panel">
+    <div class="card">
+      <h2>Автоматическое формирование документов по регламенту безопасности</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label>Тип документа</label>
+          <select id="docType" onchange="renderDoc()">
+            <option value="nda">Соглашение о неразглашении конфиденциальной информации (NDA)</option>
+            <option value="destroy">Акт об уничтожении конфиденциальных файлов после проверки</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Полное наименование заказчика</label>
+          <input type="text" id="docOrg" value="ООО МКК «УралФинанс»" oninput="renderDoc()" />
+        </div>
+        <div class="field">
+          <label>ИНН / ОГРН заказчика</label>
+          <input type="text" id="docInn" value="ИНН 6671000000 / ОГРН 1206600000000" oninput="renderDoc()" />
+        </div>
+        <div class="field">
+          <label>ФИО и должность руководителя заказчика</label>
+          <input type="text" id="docDirector" value="Генерального директора Иванова Ивана Ивановича" oninput="renderDoc()" />
+        </div>
+        <div class="field">
+          <label>Номер договора / соглашения</label>
+          <input type="text" id="docNum" value="№ 14-К/2026" oninput="renderDoc()" />
+        </div>
+        <div class="field">
+          <label>Дата документа</label>
+          <input type="text" id="docDate" oninput="renderDoc()" />
+        </div>
+      </div>
+
+      <div class="doc-preview" id="docPreviewBox"></div>
+
+      <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-gold" onclick="copyDocText()">Скопировать текст документа</button>
+        <button class="btn btn-navy" onclick="downloadDocTxt()">Скачать файл (.txt)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 3: БИЛЛИНГ И РАСПРЕДЕЛЕНИЕ ГОНОРАРОВ -->
+  <div id="tab-billing" class="tab-panel">
+    <div class="card">
+      <h2>Финансовый реестр сделок и расчет выплат привлеченным юристам</h2>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+        Автоматический расчет по модели ИП на УСН «Доходы» (6%): вознаграждение профильного юриста (~47%), налог 6%, ЭДО/банк (1 200 ₽) и чистая валовая прибыль «Нексус Юрис».
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="fin-table">
+          <thead>
+            <tr>
+              <th>Заказчик и тариф</th>
+              <th>Выручка</th>
+              <th>Гонорар юриста</th>
+              <th>Налог 6% + ЭДО</th>
+              <th>Прибыль фирмы</th>
+            </tr>
+          </thead>
+          <tbody id="billingTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 4: ОБМЕН ПО WI-FI И ПЕРЕНОС ДАННЫХ -->
+  <div id="tab-sync" class="tab-panel">
+    <div class="card">
+      <h2>Резервное копирование и облачная синхронизация</h2>
+      <div class="sync-box">
+        <strong>Как работает режим Wi-Fi и автономности:</strong><br/>
+        1. При входе сотрудники работают с общей облачной базой. Изменения передаются автоматически.<br/>
+        2. При отсутствии интернета доступна последняя локальная копия. После восстановления соединения нажмите «Синхронизировать».<br/>
+        3. Экспорт/импорт ниже оставлен как резервный способ переноса данных.
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+        <button class="btn btn-navy" onclick="exportState()">Сформировать код передачи по Wi-Fi</button>
+        <button class="btn btn-gold" onclick="importState()">Загрузить данные от коллеги</button>
+      </div>
+      <div class="field">
+        <label>Пакет данных для передачи между устройствами команды:</label>
+        <textarea id="syncPayload" rows="4" placeholder="Нажмите «Сформировать код передачи», чтобы получить пакет данных, или вставьте сюда код от коллеги..."></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Облачная конфигурация. Вставьте URL проекта и публичный anon key из Supabase.
+const SUPABASE_URL = "https://fioekfmopyzvmvvcjmfj.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_H1DHh8xSrlyNsCWwrREdJw_eDxbF4ID";
+let cloudClient = null, cloudUser = null, cloudChannel = null, cloudSaveTimer = null, lastCloudUpdatedAt = null;
+const cloudReady = () => !!(window.supabase && SUPABASE_URL.startsWith("https://") && SUPABASE_ANON_KEY.length > 30 && !SUPABASE_URL.includes("ВСТАВЬТЕ"));
+function cloudUi(state, message) {
+  const badge=document.getElementById('cloudState'); const msg=document.getElementById('cloudMessage');
+  badge.textContent=state; badge.className='cloud-pill '+(state==='Синхронизировано'?'ok':state==='Ошибка подключения'?'err':'');
+  msg.textContent=message;
+  document.getElementById('cloudLoginBtn').hidden=!!cloudUser;
+  document.getElementById('cloudLogoutBtn').hidden=!cloudUser;
+  document.getElementById('cloudEmail').hidden=!!cloudUser;
+  document.getElementById('cloudPassword').hidden=!!cloudUser;
+}
+async function cloudInit(){
+  if(!cloudReady()){cloudUi('Облако не настроено','Добавьте URL и публичный anon key в начало скрипта. Пока используется локальное сохранение.');return;}
+  cloudClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data:{session}}=await cloudClient.auth.getSession();
+  cloudUser=session?.user||null;
+  cloudClient.auth.onAuthStateChange((_event,session)=>{cloudUser=session?.user||null; if(cloudUser){cloudConnect().catch(e=>cloudUi('Ошибка подключения',e.message));}else{if(cloudChannel)cloudClient.removeChannel(cloudChannel);cloudChannel=null;cloudUi('Вы не вошли','Войдите, чтобы работать с общей базой.');}});
+  if(cloudUser) await cloudConnect(); else cloudUi('Ожидает входа','Введите рабочую почту и пароль. Учётные записи создаёт администратор проекта.');
+}
+async function cloudConnect(){
+  if(!cloudClient || !cloudUser) throw new Error('Сначала войдите в рабочую учётную запись.');
+  cloudUi('Подключение…','Подключаемся к общей базе…');
+  const {data,error}=await cloudClient.from('team_state').select('tasks,updated_at').eq('id','main').maybeSingle();
+  if(error) throw error;
+  let preservedLocalData = false;
+  if(data && Array.isArray(data.tasks)){
+    const localSnapshot = Array.isArray(tasks) ? tasks : [];
+    lastCloudUpdatedAt=data.updated_at || null;
+    if(data.tasks.length===0 && localSnapshot.length>0){
+      // Не уничтожаем непустую локальную копию, если облачная запись пуста.
+      // Оставляем локальные данные на экране до ручной проверки/восстановления.
+      tasks=localSnapshot;
+      preservedLocalData = true;
+    } else {
+      tasks=data.tasks;
+      localStorage.setItem('nexus_tasks_v1',JSON.stringify(tasks));
+    }
+    renderAll();
+  } else {
+    // Не создаём общую запись из случайного/пустого локального состояния,
+    // если строка отсутствует: сначала проверяем, что таблица действительно пуста.
+    const initialTasks=Array.isArray(tasks)?tasks:[];
+    const {data:created,error:insertError}=await cloudClient.from('team_state').insert({id:'main',tasks:initialTasks,updated_by:cloudUser.id}).select('updated_at').maybeSingle();
+    if(insertError && insertError.code!=='23505') throw insertError;
+    lastCloudUpdatedAt=created?.updated_at || null;
+  }
+  if(cloudChannel) await cloudClient.removeChannel(cloudChannel);
+  cloudChannel=cloudClient.channel('nexus-team-state').on('postgres_changes',{event:'UPDATE',schema:'public',table:'team_state',filter:'id=eq.main'},payload=>{
+    if(payload.new.updated_by===cloudUser?.id) return;
+    if(Array.isArray(payload.new.tasks)){
+      tasks=payload.new.tasks;
+      lastCloudUpdatedAt=payload.new.updated_at || lastCloudUpdatedAt;
+      try{localStorage.setItem('nexus_tasks_v1',JSON.stringify(tasks));}catch(e){}
+      renderAll();cloudUi('Синхронизировано','Получены изменения от другого сотрудника.');
+    }
+  }).subscribe();
+  if(preservedLocalData){
+    cloudUi('Нужна проверка','В облаке пока 0 заказов, но на этом устройстве есть '+tasks.length+'. Локальная копия сохранена и не перезаписана. Сначала сформируйте резервный код передачи.');
+  } else {
+    cloudUi('Синхронизировано','Вы вошли как '+(cloudUser.email||'сотрудник')+'. Изменения передаются команде автоматически.');
+  }
+}
+async function cloudSaveNow(){
+  if(!cloudClient||!cloudUser)return;
+  if(!Array.isArray(tasks)) throw new Error('Список заказов повреждён: сохранение остановлено.');
+  const snapshot=JSON.parse(JSON.stringify(tasks));
+  // Защита от наиболее опасного сценария: пустой локальный список не должен
+  // перезаписывать непустую общую базу.
+  const {data:current,error:readError}=await cloudClient.from('team_state').select('tasks,updated_at').eq('id','main').maybeSingle();
+  if(readError) throw readError;
+  if(current && Array.isArray(current.tasks) && current.tasks.length>0 && snapshot.length===0){
+    tasks=current.tasks;
+    lastCloudUpdatedAt=current.updated_at || null;
+    try{localStorage.setItem('nexus_tasks_v1',JSON.stringify(tasks));}catch(e){}
+    renderAll();
+    cloudUi('Сохранение заблокировано','Локальный список был пустым, а в облаке есть заказы. Облачные данные восстановлены; пустая запись не отправлена.');
+    return;
+  }
+  // Если другой сотрудник успел обновить базу после нашей последней загрузки,
+  // не затираем его изменения устаревшим снимком.
+  if(current && lastCloudUpdatedAt && current.updated_at && current.updated_at!==lastCloudUpdatedAt){
+    tasks=current.tasks;
+    lastCloudUpdatedAt=current.updated_at;
+    try{localStorage.setItem('nexus_tasks_v1',JSON.stringify(tasks));}catch(e){}
+    renderAll();
+    cloudUi('Обнаружен конфликт','Общая база изменилась на другом устройстве. Загружена свежая версия; повторите своё изменение.');
+    return;
+  }
+  const nextUpdatedAt=new Date().toISOString();
+  const {data:written,error}=await cloudClient.from('team_state').upsert({id:'main',tasks:snapshot,updated_by:cloudUser.id,updated_at:nextUpdatedAt},{onConflict:'id'}).select('updated_at').maybeSingle();
+  if(error) throw error;
+  lastCloudUpdatedAt=written?.updated_at || nextUpdatedAt;
+  cloudUi('Синхронизировано','Изменения сохранены в общей базе.');
+}
+function scheduleCloudSave(){if(!cloudUser)return;clearTimeout(cloudSaveTimer);cloudSaveTimer=setTimeout(()=>cloudSaveNow().catch(e=>cloudUi('Ошибка подключения',e.message)),450);}
+document.addEventListener('DOMContentLoaded',()=>{
+ document.getElementById('cloudLoginBtn').addEventListener('click',async()=>{if(!cloudClient){cloudUi('Облако не настроено','Сначала настройте Supabase по инструкции.');return;}const email=document.getElementById('cloudEmail').value.trim(),password=document.getElementById('cloudPassword').value;if(!email||!password){cloudUi('Требуются данные','Введите почту и пароль.');return;}cloudUi('Вход…','Проверяем учётную запись…');const {error}=await cloudClient.auth.signInWithPassword({email,password});if(error)cloudUi('Ошибка подключения','Не удалось войти: '+error.message);});
+ document.getElementById('cloudLogoutBtn').addEventListener('click',async()=>{if(cloudClient)await cloudClient.auth.signOut();});
+ document.getElementById('cloudSyncBtn').addEventListener('click',async()=>{if(!cloudUser){cloudUi('Ожидает входа','Сначала войдите в аккаунт.');return;}try{await cloudConnect();}catch(e){cloudUi('Ошибка подключения',e.message);}});
+});
+// Проверка статуса сети Wi-Fi / Интернет
+function updateOnlineStatus() {
+  const dot = document.getElementById("netDot");
+  const txt = document.getElementById("netText");
+  if (navigator.onLine) {
+    dot.classList.remove("offline");
+    txt.textContent = "Wi-Fi / Сеть активна • Локальная база готова";
+  } else {
+    dot.classList.add("offline");
+    txt.textContent = "Автономный режим (Офлайн) • Данные сохраняются";
+  }
+}
+window.addEventListener("online", updateOnlineStatus);
+window.addEventListener("offline", updateOnlineStatus);
+updateOnlineStatus();
+
+// Переключение вкладок
+function switchTab(tabId, btn) {
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-" + tabId).classList.add("active");
+  btn.classList.add("active");
+  if (tabId === "docs") renderDoc();
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+// Хранилище задач
+let tasks = null;
+try { tasks = JSON.parse(localStorage.getItem("nexus_tasks_v1") || "null"); }
+catch (error) { console.warn("Локальная база повреждена или недоступна", error); tasks = []; }
+
+function getInitialDemo() {
+  const now = Date.now();
+  return [
+    {
+      id: 101,
+      org: "ООО МКК «УралФинанс»",
+      price: 180000,
+      tariff: "Тариф «Бизнес-Защита»",
+      assignee: "Бундус Р.А. / Наставник: Чернов Д.В.",
+      deadline: now + 31 * 3600 * 1000,
+      ndaSigned: true,
+      mentorApproved: true,
+      filesDeleted: false,
+      stage: "Вычитка завершена • Готово к сдаче"
+    },
+    {
+      id: 102,
+      org: "КПК «Капитал-Урал»",
+      price: 95000,
+      tariff: "Тариф «Базовый контроль»",
+      assignee: "Бундус Р.А. / Наставник: Чернов Д.В.",
+      deadline: now + 18 * 3600 * 1000,
+      ndaSigned: true,
+      mentorApproved: false,
+      filesDeleted: false,
+      stage: "Проверка по 15 пунктам (ожидает наставника)"
+    }
+  ];
+}
+
+if (!tasks) {
+  tasks = [];
+  saveTasks();
+}
+
+function saveTasks() {
+  try { localStorage.setItem("nexus_tasks_v1", JSON.stringify(tasks)); }
+  catch (error) { alert("Не удалось сохранить данные на устройстве. Сделайте резервную копию и проверьте свободное место."); console.error(error); }
+  renderAll();
+  scheduleCloudSave();
+}
+
+function seedDemoTasks() {
+  if (!Array.isArray(tasks)) tasks = [];
+  if (tasks.some(t => t && t.isDemo === true)) {
+    alert('Демонстрационные заказы уже добавлены. Существующие данные не изменены.');
+    return;
+  }
+  const demo = getInitialDemo().map((t, index) => ({
+    ...t,
+    id: Date.now() + index,
+    org: 'ТЕСТ · ' + t.org,
+    isDemo: true
+  }));
+  tasks = [...demo, ...tasks];
+  saveTasks();
+  alert('Добавлено ' + demo.length + ' демонстрационных заказа. Существующие заказы сохранены.');
+}
+
+function addTask() {
+  const org = document.getElementById("newOrg").value.trim();
+  if (!org) {
+    alert("Введите наименование организации-заказчика.");
+    return;
+  }
+  const tRaw = document.getElementById("newTariff").value.split("|");
+  const price = parseInt(tRaw[0], 10);
+  const tariff = tRaw[1];
+  const assignee = document.getElementById("newAssignee").value.trim();
+
+  tasks.unshift({
+    id: Date.now(),
+    org,
+    price,
+    tariff,
+    assignee,
+    deadline: Date.now() + 48 * 3600 * 1000,
+    ndaSigned: false,
+    mentorApproved: false,
+    filesDeleted: false,
+    stage: "Ожидает подписания NDA и получения файлов"
+  });
+
+  document.getElementById("newOrg").value = "";
+  saveTasks();
+}
+
+function toggleGate(id, field) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  if (field === "mentorApproved" && !t.ndaSigned) {
+    alert("Сначала необходимо подтвердить подписание соглашения о конфиденциальности (NDA)!");
+    return;
+  }
+  if (field === "filesDeleted" && !t.mentorApproved) {
+    alert("Сначала отметьте прохождение проверки наставником."); return;
+  }
+  t[field] = !t[field];
+
+  if (t.filesDeleted && t.mentorApproved) {
+    t.stage = "Заказ сдан • Файлы удалены по регламенту";
+  } else if (t.mentorApproved) {
+    t.stage = "Утверждено наставником • Разрешена отправка";
+  } else if (t.ndaSigned) {
+    t.stage = "В работе у аналитика (ожидает вычитки наставника)";
+  } else {
+    t.stage = "Ожидает подписания NDA";
+  }
+  saveTasks();
+}
+
+function sendReportCheck(id) {
+  const t = tasks.find(x => x.id === id);
+  if (!t) return;
+  if (!t.mentorApproved) {
+    alert("БЛОКИРОВКА БЕЗОПАСНОСТИ: Отправка отчета заказчику запрещена системой до получения отметки о двойном контроле профильного юриста-наставника!");
+    return;
+  }
+  alert(`Допуск подтвержден! Отчет для «${escapeHTML(t.org)}» прошел двойной контроль наставника и допущен к передаче. Само отправление выполняется вне приложения.`);
+}
+
+function deleteTask(id) {
+  tasks = tasks.filter(x => x.id !== id);
+  saveTasks();
+}
+
+function calcSplit(price) {
+  if (price === 0) return { lawyer: 0, taxEdo: 0, profit: 0 };
+  if (price === 15000) return { lawyer: 5000, taxEdo: 1200, profit: 8800 };
+  const lawyer = Math.round(price * 0.472);
+  const taxEdo = Math.round(price * 0.06) + 1200;
+  const profit = price - lawyer - taxEdo;
+  return { lawyer, taxEdo, profit };
+}
+
+function renderAll() {
+  const listEl = document.getElementById("taskListContainer");
+  const billBody = document.getElementById("billingTableBody");
+  listEl.innerHTML = "";
+  billBody.innerHTML = "";
+
+  let verifiedCount = 0;
+  let totalLawyer = 0;
+  let totalProfit = 0;
+
+  if (!tasks.length) {
+    listEl.innerHTML = '<div class="empty-state"><strong>Пока нет заказов</strong><span>Добавьте первую задачу или загрузите демонстрационные данные.</span></div>';
+  }
+  tasks.forEach(t => {
+    if (t.mentorApproved) verifiedCount++;
+    const fin = calcSplit(t.price);
+    totalLawyer += fin.lawyer;
+    totalProfit += fin.profit;
+
+    const hoursLeft = Math.max(0, Math.round((t.deadline - Date.now()) / 3600000));
+
+    const div = document.createElement("div");
+    div.className = "task-card";
+    div.innerHTML = `
+      <div class="task-top">
+        <div>
+          <div class="task-title">${escapeHTML(t.org)} — <span style="color:#92400E;">${escapeHTML(t.tariff)}</span></div>
+          <div class="task-sub">Исполнители: ${escapeHTML(t.assignee)} • Стоимость: <strong>${t.price.toLocaleString("ru-RU")} ₽</strong></div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <span class="pill pill-timer">Осталось: ${hoursLeft} ч. из 48 ч.</span>
+          <span class="pill ${t.mentorApproved ? 'pill-ok' : 'pill-stage'}">${escapeHTML(t.stage)}</span>
+        </div>
+      </div>
+
+      <div class="gates">
+        <label class="gate-box">
+          <input type="checkbox" ${t.ndaSigned ? "checked" : ""} onchange="toggleGate(${t.id}, 'ndaSigned')" />
+          <span>1. NDA подписано (файлы обезличены)</span>
+        </label>
+        <label class="gate-box">
+          <input type="checkbox" ${t.mentorApproved ? "checked" : ""} onchange="toggleGate(${t.id}, 'mentorApproved')" />
+          <span>2. Двойной контроль наставника пройден</span>
+        </label>
+        <label class="gate-box">
+          <input type="checkbox" ${t.filesDeleted ? "checked" : ""} onchange="toggleGate(${t.id}, 'filesDeleted')" />
+          <span>3. Файлы удалены из облака после сдачи</span>
+        </label>
+      </div>
+
+      <div class="task-actions">
+        <button class="btn btn-gold btn-sm" onclick="sendReportCheck(${t.id})">Проверить допуск и отправить отчет</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteTask(${t.id})">Удалить из списка</button>
+      </div>
+    `;
+    listEl.appendChild(div);
+
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td><strong>${escapeHTML(t.org)}</strong><br/><span style="font-size:0.78rem; color:#64748B;">${escapeHTML(t.tariff)}</span></td>
+      <td><strong>${t.price.toLocaleString("ru-RU")} ₽</strong></td>
+      <td>${fin.lawyer.toLocaleString("ru-RU")} ₽</td>
+      <td>${fin.taxEdo.toLocaleString("ru-RU")} ₽</td>
+      <td style="color:#15803D; font-weight:700;">+${fin.profit.toLocaleString("ru-RU")} ₽</td>
+    `;
+    billBody.appendChild(tr);
+  });
+
+  document.getElementById("kpiActive").textContent = tasks.length;
+  document.getElementById("kpiVerified").textContent = `${verifiedCount} из ${tasks.length}`;
+  document.getElementById("kpiLawyerPay").textContent = totalLawyer.toLocaleString("ru-RU") + " ₽";
+  document.getElementById("kpiProfit").textContent = totalProfit.toLocaleString("ru-RU") + " ₽";
+}
+
+// Генератор документов
+document.getElementById("docDate").value = new Date().toLocaleDateString("ru-RU");
+
+function renderDoc() {
+  const type = document.getElementById("docType").value;
+  const org = document.getElementById("docOrg").value;
+  const inn = document.getElementById("docInn").value;
+  const dir = document.getElementById("docDirector").value;
+  const num = document.getElementById("docNum").value;
+  const date = document.getElementById("docDate").value;
+
+  let text = "";
+  if (type === "nda") {
+    text = `СОГЛАШЕНИЕ О НЕРАЗГЛАШЕНИИ КОНФИДЕНЦИАЛЬНОЙ ИНФОРМАЦИИ ${num}
+
+г. Екатеринбург                                                                 «${date}»
+
+${org} (${inn}), в лице ${dir}, действующего на основании Устава, именуемое в дальнейшем «Раскрывающая сторона», с одной стороны, и представитель проекта «Нексус Юрис» (ИП Бундус Роман Александрович / уполномоченный наставник), именуемый в дальнейшем «Принимающая сторона», с другой стороны, заключили настоящее Соглашение о нижеследующем:
+
+1. ПРЕДМЕТ СОГЛАШЕНИЯ
+1.1. Раскрывающая сторона передает Принимающей стороне обезличенные внутренние документы (проекты Правил внутреннего контроля по ФЗ № 115-ФЗ, шаблоны договоров) исключительно для проведения регуляторного экспресс-аудита «Регуляторный щит».
+1.2. Передача документов, содержащих персональные данные физических лиц (заемщиков), не осуществляется.
+
+2. ОБЯЗАННОСТИ ПО ЗАЩИТЕ ИНФОРМАЦИИ
+2.1. Принимающая сторона обязуется хранить переданные сведения в зашифрованном разделе облачного хранилища, не передавать их третьим лицам (за исключением профильного юриста-наставника, связанного обязательством о неразглашении) и использовать исключительно в целях подготовки отчета.
+2.2. По завершении проверки и передачи отчета (в срок не позднее 48 часов) Принимающая сторона обязуется безвозвратно удалить полученные файлы с оформлением Акта об уничтожении.
+
+ПОДПИСИ СТОРОН:
+От Раскрывающей стороны: ___________________ / ${org} /
+От Принимающей стороны: ___________________ / Проект «Нексус Юрис» /`;
+  } else {
+    text = `АКТ ОБ УНИЧТОЖЕНИИ КОНФИДЕНЦИАЛЬНЫХ МАТЕРИАЛОВ
+к Соглашению о неразглашении ${num}
+
+г. Екатеринбург                                                                 «${date}»
+
+Настоящим Актом подтверждается, что команда проекта «Нексус Юрис» в полном объеме завершила проведение экспресс-проверки «Регуляторный щит» для ${org} (${inn}) и передала итоговый отчет заказчику.
+
+В соответствии с пунктом 2.2 Соглашения о неразглашении конфиденциальной информации:
+1. Все копии внутренних документов и шаблонов ${org} безвозвратно удалены из защищенного облачного хранилища и с локальных рабочих носителей аналитика и юриста-наставника.
+2. Восстановление указанных файлов технически невозможно.
+3. Претензий по соблюдению режима коммерческой тайны стороны друг к другу не имеют.
+
+Ответственный за информационную безопасность: ___________________ / Бундус Р.А. /
+Юрист-наставник проекта: ___________________ / Чернов Д.В. /`;
+  }
+  document.getElementById("docPreviewBox").textContent = text;
+}
+
+function copyDocText() {
+  const txt = document.getElementById("docPreviewBox").textContent;
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(txt).then(() => alert("Текст документа скопирован.")).catch(() => alert("Не удалось скопировать. Выделите текст документа вручную."));
+  } else {
+    const area = document.createElement("textarea"); area.value = txt; document.body.appendChild(area); area.select();
+    const ok = document.execCommand("copy"); area.remove(); alert(ok ? "Текст документа скопирован." : "Скопируйте текст вручную.");
+  }
+}
+
+function downloadDocTxt() {
+  const txt = document.getElementById("docPreviewBox").textContent;
+  const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "Dokument_Neksus_Yuris.txt";
+  a.click();
+}
+
+function exportState() {
+  try {
+    if (!Array.isArray(tasks)) throw new Error('Список заказов недоступен.');
+    const payload = {app:"NexusYurisTeam",version:2,exportedAt:new Date().toISOString(),tasks};
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const field = document.getElementById("syncPayload");
+    if (!field) throw new Error('Не найдено поле для кода передачи.');
+    field.value = code;
+    field.focus();
+    if (!field.value || field.value !== code) throw new Error('Код не удалось записать в поле.');
+    alert('Код передачи сформирован. Скопируйте всю строку из поля ниже и отправьте коллеге.');
+  } catch (e) {
+    alert('Не удалось сформировать код передачи: ' + e.message);
+  }
+}
+
+function importState() {
+  const field = document.getElementById("syncPayload");
+  const code = field ? field.value.trim() : '';
+  if (!code) {
+    alert('Вставьте код передачи коллеги в текстовое поле.');
+    return;
+  }
+  try {
+    const decoded = JSON.parse(decodeURIComponent(escape(atob(code))));
+    const incoming = Array.isArray(decoded) ? decoded : (decoded && decoded.app === 'NexusYurisTeam' && decoded.version === 2 ? decoded.tasks : null);
+    if (!Array.isArray(incoming) || incoming.length === 0 || incoming.length > 500 || incoming.some(t => !t || (typeof t.id !== 'string' && !Number.isFinite(Number(t.id))) || typeof t.org !== 'string' || !Number.isFinite(Number(t.price)) || !Number.isFinite(Number(t.deadline)))) {
+      throw new Error('Пакет пустой, повреждённый или имеет неверный формат. Ничего не изменено.');
+    }
+    if (!Array.isArray(tasks)) tasks = [];
+    const existingIds = new Set(tasks.map(t => String(t.id)));
+    const additions = incoming.filter(t => !existingIds.has(String(t.id)));
+    if (additions.length === 0) {
+      alert('В пакете нет новых заказов. Текущий список не изменён.');
+      return;
+    }
+    if (!confirm('Добавить ' + additions.length + ' новых заказов из пакета? Текущие заказы останутся без изменений. Совпадающие ID будут пропущены.')) return;
+    tasks = [...additions, ...tasks];
+    saveTasks();
+    alert('Добавлено новых заказов: ' + additions.length + '. Существующие заказы сохранены.');
+  } catch (e) {
+    alert('Импорт отменён: ' + e.message);
+  }
+}
+
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault(); installPrompt = event; document.getElementById("installAppBtn").hidden = false;
+});
+document.getElementById("installAppBtn").addEventListener("click", async () => {
+  if (!installPrompt) { alert("Для установки откройте приложение через HTTPS в поддерживаемом браузере."); return; }
+  installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null;
+  document.getElementById("installAppBtn").hidden = true;
+});
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.warn));
+}
+renderAll();
+renderDoc();
+cloudInit().catch(e=>cloudUi("Ошибка подключения",e.message));
+</script>
+</body>
+</html>
